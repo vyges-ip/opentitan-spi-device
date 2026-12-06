@@ -14,7 +14,7 @@
     "digital"
   ],
   "created": "2026-04-19T06:12:45Z",
-  "updated": "2026-04-19T06:12:45Z",
+  "updated": "2026-12-06T22:09:23Z",
   "source": {
     "type": "git",
     "url": "https://github.com/lowRISC/opentitan",
@@ -38,7 +38,7 @@
       "direction": "slave",
       "protocol": "TL-UL",
       "port": "tl_i",
-      "width": 72,
+      "width": 109,
       "description": "TL-UL host-to-device interface for incoming transactions."
     },
     {
@@ -46,7 +46,7 @@
       "direction": "master",
       "protocol": "TL-UL",
       "port": "tl_o",
-      "width": 72,
+      "width": 66,
       "description": "TL-UL device-to-host interface for outgoing responses."
     },
     {
@@ -66,43 +66,11 @@
       "description": "Active-low reset input for the SPI device."
     },
     {
-      "type": "bus",
-      "direction": "master",
-      "protocol": "TL-UL",
-      "port": "tl_win_o",
-      "width": 72,
-      "description": "TL-UL master interface for windowed operations."
-    },
-    {
-      "type": "bus",
-      "direction": "slave",
-      "protocol": "TL-UL",
-      "port": "tl_win_i",
-      "width": 72,
-      "description": "TL-UL slave interface for windowed operations."
-    },
-    {
-      "type": "custom",
-      "direction": "output",
-      "protocol": "spi_device_reg_pkg::spi_device_reg2hw_t",
-      "port": "reg2hw",
-      "width": 512,
-      "description": "Output port for register-to-hardware communication."
-    },
-    {
-      "type": "custom",
-      "direction": "input",
-      "protocol": "spi_device_reg_pkg::spi_device_hw2reg_t",
-      "port": "hw2reg",
-      "width": 512,
-      "description": "Input port for hardware-to-register communication."
-    },
-    {
       "type": "custom",
       "direction": "input",
       "protocol": "top_racl_pkg::racl_policy_vec_t",
       "port": "racl_policies_i",
-      "width": 128,
+      "width": 4,
       "description": "Input for RACL policy vector."
     },
     {
@@ -110,16 +78,271 @@
       "direction": "output",
       "protocol": "top_racl_pkg::racl_error_log_t",
       "port": "racl_error_o",
-      "width": 32,
+      "width": 37,
       "description": "Output for RACL error logging."
     },
     {
       "type": "interrupt",
       "direction": "output",
-      "protocol": "generic",
-      "port": "intg_err_o",
+      "protocol": "level",
+      "port": "intr_upload_cmdfifo_not_empty_o",
       "width": 1,
-      "description": "Output for integrity check error signal."
+      "description": "Upload Command FIFO is not empty. (event interrupt)"
+    },
+    {
+      "type": "interrupt",
+      "direction": "output",
+      "protocol": "level",
+      "port": "intr_upload_payload_not_empty_o",
+      "width": 1,
+      "description": "Upload payload is not empty. (event interrupt)"
+    },
+    {
+      "type": "interrupt",
+      "direction": "output",
+      "protocol": "level",
+      "port": "intr_upload_payload_overflow_o",
+      "width": 1,
+      "description": "Upload payload overflow event. (event interrupt)"
+    },
+    {
+      "type": "interrupt",
+      "direction": "output",
+      "protocol": "level",
+      "port": "intr_readbuf_watermark_o",
+      "width": 1,
+      "description": "Read Buffer Threshold event. (event interrupt)"
+    },
+    {
+      "type": "interrupt",
+      "direction": "output",
+      "protocol": "level",
+      "port": "intr_readbuf_flip_o",
+      "width": 1,
+      "description": "Read buffer flipped event. (event interrupt)"
+    },
+    {
+      "type": "interrupt",
+      "direction": "output",
+      "protocol": "level",
+      "port": "intr_tpm_header_not_empty_o",
+      "width": 1,
+      "description": "TPM Header(Command/Address) buffer available (status interrupt)"
+    },
+    {
+      "type": "interrupt",
+      "direction": "output",
+      "protocol": "level",
+      "port": "intr_tpm_rdfifo_cmd_end_o",
+      "width": 1,
+      "description": "TPM RdFIFO command ended. (event interrupt)"
+    },
+    {
+      "type": "interrupt",
+      "direction": "output",
+      "protocol": "level",
+      "port": "intr_tpm_rdfifo_drop_o",
+      "width": 1,
+      "description": "TPM RdFIFO data dropped. (event interrupt)"
+    },
+    {
+      "name": "scan_clk_i",
+      "type": "clock",
+      "direction": "input",
+      "description": "Clock",
+      "signals": [
+        {
+          "name": "scan_clk_i",
+          "direction": "input",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "scanmode_i",
+      "type": "signal",
+      "direction": "input",
+      "description": "Scan mode (test)",
+      "signals": [
+        {
+          "name": "scanmode_i",
+          "direction": "input",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "scan_rst_ni",
+      "type": "reset",
+      "direction": "input",
+      "description": "Scan reset (test)",
+      "signals": [
+        {
+          "name": "scan_rst_ni",
+          "direction": "input",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "alerts",
+      "type": "alert",
+      "protocol": "prim_alert",
+      "description": "Alert senders: fatal_fault",
+      "signals": [
+        {
+          "name": "alert_rx_i",
+          "direction": "input",
+          "width": 4
+        },
+        {
+          "name": "alert_tx_o",
+          "direction": "output",
+          "width": 2
+        }
+      ]
+    },
+    {
+      "name": "sd",
+      "type": "io",
+      "direction": "inout",
+      "description": "SPI IO, IO2/IO3 has multi-purpose (/WP, /HOLD)",
+      "signals": [
+        {
+          "name": "cio_sd_i",
+          "direction": "input",
+          "width": 4
+        },
+        {
+          "name": "cio_sd_o",
+          "direction": "output",
+          "width": 4
+        },
+        {
+          "name": "cio_sd_en_o",
+          "direction": "output",
+          "width": 4
+        }
+      ]
+    },
+    {
+      "name": "sck",
+      "type": "io",
+      "direction": "input",
+      "description": "SPI Clock",
+      "signals": [
+        {
+          "name": "cio_sck_i",
+          "direction": "input",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "csb",
+      "type": "io",
+      "direction": "input",
+      "description": "Chip Select#",
+      "signals": [
+        {
+          "name": "cio_csb_i",
+          "direction": "input",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "tpm_csb",
+      "type": "io",
+      "direction": "input",
+      "description": "TPM Chip Select#",
+      "signals": [
+        {
+          "name": "cio_tpm_csb_i",
+          "direction": "input",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "ram_cfg_sys2spi",
+      "type": "signal",
+      "protocol": "prim_ram_1r1w_pkg::ram_1r1w_cfg",
+      "description": "req_rsp rsp",
+      "signals": [
+        {
+          "name": "ram_cfg_sys2spi_i",
+          "direction": "input",
+          "width": 10
+        },
+        {
+          "name": "ram_cfg_sys2spi_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "ram_cfg_spi2sys",
+      "type": "signal",
+      "protocol": "prim_ram_1r1w_pkg::ram_1r1w_cfg",
+      "description": "req_rsp rsp",
+      "signals": [
+        {
+          "name": "ram_cfg_spi2sys_i",
+          "direction": "input",
+          "width": 10
+        },
+        {
+          "name": "ram_cfg_spi2sys_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "passthrough",
+      "type": "signal",
+      "protocol": "spi_device_pkg::passthrough",
+      "description": "req_rsp req",
+      "signals": [
+        {
+          "name": "passthrough_i",
+          "direction": "input",
+          "width": 4
+        },
+        {
+          "name": "passthrough_o",
+          "direction": "output",
+          "width": 13
+        }
+      ]
+    },
+    {
+      "name": "mbist_en",
+      "type": "signal",
+      "protocol": "logic",
+      "description": "uni rcv",
+      "signals": [
+        {
+          "name": "mbist_en_i",
+          "direction": "input",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "name": "sck_monitor",
+      "type": "signal",
+      "protocol": "logic",
+      "description": "uni req",
+      "signals": [
+        {
+          "name": "sck_monitor_o",
+          "direction": "output",
+          "width": 1
+        }
+      ]
     }
   ],
   "parameters": [
@@ -171,39 +394,77 @@
   },
   "dependencies": [
     {
-      "name": "tlul_pkg",
-      "type": "library",
-      "description": "TileLink Ultra-Lite protocol package."
+      "name": "opentitan-lc-ctrl",
+      "type": "ip",
+      "fileset": "lowrisc:ip:lc_ctrl_pkg"
     },
     {
-      "name": "spi_device_reg_pkg",
-      "type": "library",
-      "description": "SPI device register package."
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:edge_detector"
     },
     {
-      "name": "top_racl_pkg",
-      "type": "library",
-      "description": "RACL policy package for access control."
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:lc_sync"
     },
     {
-      "name": "prim_assert",
-      "type": "library",
-      "description": "Primitive assertion library for OpenTitan."
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:mubi"
     },
     {
-      "name": "prim_reg_we_check",
-      "type": "library",
-      "description": "Primitive module for write enable checking."
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:racl_error_arb"
     },
     {
-      "name": "tlul_adapter_reg",
-      "type": "core",
-      "description": "TileLink Ultra-Lite adapter for register interface."
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:ram_1r1w_async_adv"
     },
     {
-      "name": "tlul_socket_1n",
-      "type": "core",
-      "description": "TileLink Ultra-Lite 1-to-N socket."
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "lowrisc:prim:ram_2p_async_adv"
+    },
+    {
+      "name": "opentitan-prim",
+      "type": "ip",
+      "fileset": "rtl"
+    },
+    {
+      "name": "opentitan-tlul",
+      "type": "ip",
+      "fileset": "rtl"
+    },
+    {
+      "name": "lowrisc:prim:clock_buf",
+      "type": "virtual"
+    },
+    {
+      "name": "lowrisc:prim:clock_gating",
+      "type": "virtual"
+    },
+    {
+      "name": "lowrisc:prim:clock_inv",
+      "type": "virtual"
+    },
+    {
+      "name": "lowrisc:prim:ram_1r1w_pkg",
+      "type": "virtual"
+    },
+    {
+      "name": "lowrisc:prim:ram_2p_pkg",
+      "type": "virtual"
+    },
+    {
+      "name": "lowrisc:prim:rst_sync",
+      "type": "virtual"
+    },
+    {
+      "name": "lowrisc:virtual_constants:top_racl_pkg",
+      "type": "virtual"
     }
   ],
   "test": {
@@ -6410,5 +6671,56 @@
       "kind": "window",
       "size_bytes": 448
     }
-  ]
+  ],
+  "filesets": {
+    "rtl": {
+      "type": "rtl",
+      "files": [
+        "rtl/spi_device_reg_top.sv",
+        "rtl/spi_cmdparse.sv",
+        "rtl/spid_dpram.sv",
+        "rtl/spid_readsram.sv",
+        "rtl/spid_readbuffer.sv",
+        "rtl/spi_readcmd.sv",
+        "rtl/spi_passthrough.sv",
+        "rtl/spid_status.sv",
+        "rtl/spid_jedec.sv",
+        "rtl/spid_addr_4b.sv",
+        "rtl/spid_fifo2sram_adapter.sv",
+        "rtl/spid_csb_sync.sv",
+        "rtl/spid_upload.sv",
+        "rtl/spi_tpm.sv",
+        "rtl/spi_s2p.sv",
+        "rtl/spi_p2s.sv",
+        "rtl/spi_device.sv"
+      ],
+      "depends": [
+        "opentitan-tlul",
+        "opentitan-prim",
+        "lowrisc:prim:clock_buf",
+        "lowrisc:prim:clock_gating",
+        "lowrisc:prim:clock_inv",
+        "lowrisc:prim:mubi",
+        "lowrisc:prim:ram_2p_pkg",
+        "lowrisc:prim:ram_1r1w_pkg",
+        "lowrisc:prim:ram_2p_async_adv",
+        "lowrisc:prim:ram_1r1w_async_adv",
+        "lowrisc:prim:edge_detector",
+        "lowrisc:prim:rst_sync",
+        "lowrisc:prim:racl_error_arb",
+        "lowrisc:ip:lc_ctrl_pkg",
+        "lowrisc:prim:lc_sync",
+        "lowrisc:ip:spi_device_pkg",
+        "lowrisc:virtual_constants:top_racl_pkg"
+      ]
+    },
+    "lowrisc:ip:spi_device_pkg": {
+      "type": "rtl",
+      "files": [
+        "rtl/spi_device_reg_pkg.sv",
+        "rtl/spi_device_pkg.sv"
+      ]
+    }
+  },
+  "top_module": "spi_device"
 }
